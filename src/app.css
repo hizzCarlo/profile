@@ -1,0 +1,104 @@
+@import './themes.css';
+/* Mobile first: base styles are for a phone. Wider layouts are added with min-width queries. */
+:root {
+  /* Default theme: dark. Other themes override these tokens in themes.css. */
+  --bg: #c9cecc;
+  --screen: linear-gradient(172deg, #263449 0%, #46597a 16%, #2b394e 42%, #1a2230 100%);
+  --ink: #f4f7fb;
+  --soft: #d3dce8;
+  --line: rgba(255, 255, 255, 0.2);
+  --accent: #c6f432;
+  --accent-ink: #0e1620;
+  --accent-text: #c6f432;
+  --accent-soft: rgba(198, 244, 50, 0.14);
+  --accent-glass: rgba(198, 244, 50, 0.93);
+  --glass: rgba(20, 28, 40, 0.34);
+  --glass-solid: rgba(20, 28, 40, 0.88);
+  --dock: rgba(20, 28, 40, 0.86);
+  --ring: rgba(20, 28, 40, 0.35);
+  --tint: rgba(255, 255, 255, 0.1);
+  --bar: rgba(255, 255, 255, 0.38);
+  --side-ink: #ffffff;
+  --display: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
+  --text: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs: 1;        /* scales text set in the display font */
+  --fs-hero: 1;   /* scales the giant outlined name */
+  --r-lg: 1.25rem;
+  --r-xl: 1.5rem;
+  --r-pill: 999px;
+  --r-round: 50%;
+  --tap: 2.75rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+main { position: relative; z-index: 1; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+img { max-width: 100%; display: block; }
+
+h2 { font-family: var(--display); font-weight: 600; font-size: calc(1.75rem * var(--fs)); line-height: 1.1; letter-spacing: 0.01em; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips li {
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+}
+
+/* Frosted panels over the 3D background. As a panel scrolls into view its tint clears, so the scene shows through. */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: var(--r-lg);
+}
+@supports (animation-timeline: view()) {
+  .glass {
+    animation: see-through linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  @keyframes see-through {
+    from { background: var(--glass-solid); }
+    to { background: var(--glass); }
+  }
+}
+
+
+/* ---------- page transitions (project pages) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-group(pname) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.3, 1, 0.3, 1); }
+:root[data-vt='open']::view-transition-old(root) { animation: vt-away 0.4s ease both; }
+:root[data-vt='open']::view-transition-new(root) { animation: vt-reveal 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+:root[data-vt='close']::view-transition-old(root) { animation: vt-drop 0.4s ease both; }
+:root[data-vt='close']::view-transition-new(root) { animation: vt-settle 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes vt-reveal { from { clip-path: circle(0% at 50% 85%); } to { clip-path: circle(150% at 50% 85%); } }
+@keyframes vt-away { to { opacity: 0; transform: scale(0.95); } }
+@keyframes vt-drop { to { opacity: 0; transform: translateY(40px); } }
+@keyframes vt-settle { from { opacity: 0; transform: scale(1.04); } }
+:root[data-theme='pixel']::view-transition-new(root),
+:root[data-theme='pixel']::view-transition-old(root) { animation-timing-function: steps(8, end); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 48rem) {
+  h2 { font-size: calc(2.25rem * var(--fs)); }
+}
+@media print {
+  body { background: #fff; color: #000; }
+}

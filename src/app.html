@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c9cecc" />
+    <link rel="icon" href="%sveltekit.assets%/photo-round.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Oxanium:wght@300;400;600;800&family=Chakra+Petch:wght@500;600;700&family=Rajdhani:wght@500;600;700&family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;800&family=Creepster&family=Crimson+Pro:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply the theme (and any saved custom colours) before first paint so there is no flash.
+      (function () {
+        var ok = ['dark', 'light', 'cyberpunk', 'pixel', 'christmas', 'halloween'];
+        var de = document.documentElement;
+        var saved, mode, colors;
+        try { saved = localStorage.getItem('theme'); mode = localStorage.getItem('themeMode'); colors = localStorage.getItem('colors'); } catch (e) {}
+        if (saved === 'scifi') saved = 'cyberpunk';
+        if (!mode) mode = saved ? 'manual' : 'auto';
+        var now = new Date(), m = now.getMonth(), d = now.getDate(), season = null;
+        if (m === 0 && d === 2) season = 'cyberpunk';
+        else if (m === 0 && d === 23) season = 'pixel';
+        else if (m === 11 && d >= 20 && d <= 30) season = 'christmas';
+        else if ((m === 9 && d >= 28) || (m === 10 && d <= 5)) season = 'halloween';
+        var t = mode === 'manual' && ok.indexOf(saved) >= 0 ? saved : season || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        de.setAttribute('data-theme', t);
+        de.setAttribute('data-theme-mode', mode === 'manual' ? 'manual' : 'auto');
+        try {
+          var o = colors && JSON.parse(colors)[t];
+          if (o) for (var k in o) de.style.setProperty(k, o[k]);
+        } catch (e) {}
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
