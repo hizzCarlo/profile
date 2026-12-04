@@ -1,6 +1,6 @@
 <script>
   import { THEMES } from '$lib/themes.js';
-  import { themeState, changeTheme, useAuto } from '$lib/theme.svelte.js';
+  import { themeState, changeTheme, setHolidayAuto } from '$lib/theme.svelte.js';
 
   let open = $state(false);
   let root = $state();
@@ -13,10 +13,9 @@
     changeTheme(t.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
     open = false;
   }
-  function pickAuto(e) {
+  function toggleHoliday(e) {
     const r = e.currentTarget.getBoundingClientRect();
-    useAuto({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-    open = false;
+    setHolidayAuto(!themeState.holiday, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
   }
   function onKey(e) {
     if (e.key === 'Escape' && open) {
@@ -50,19 +49,19 @@
 <svelte:window onkeydown={onKey} onpointerdown={onDown} />
 
 <div class="switcher" bind:this={root} class:open>
+  <div class="holiday" inert={!open}>
+    <span id="holiday-label">Holiday themes</span>
+    <button type="button" role="switch" aria-checked={themeState.holiday} aria-labelledby="holiday-label" disabled={themeState.busy} onclick={toggleHoliday}>
+      <i aria-hidden="true"></i>
+    </button>
+  </div>
   <ul class="rail" id="theme-rail" role="radiogroup" aria-label="Theme" inert={!open}>
-    <li style="--i:{THEMES.length}">
-      <button type="button" role="radio" aria-checked={themeState.mode === 'auto'} class="opt t-auto" disabled={themeState.busy} onclick={pickAuto}>
-        <span class="name">Auto <small>holidays</small></span>
-        <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg></span>
-      </button>
-    </li>
     {#each THEMES as t, i}
       <li style="--i:{THEMES.length - 1 - i}">
         <button
           type="button"
           role="radio"
-          aria-checked={themeState.mode === 'manual' && themeState.id === t.id}
+          aria-checked={themeState.id === t.id}
           class="opt t-{t.id}"
           disabled={themeState.busy}
           onclick={(e) => pick(t, e)}
@@ -97,8 +96,10 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 0.5rem;
+    pointer-events: none;
   }
   .fab {
+    pointer-events: auto;
     width: 3rem;
     height: 3rem;
     display: grid;
@@ -153,22 +154,44 @@
 
   /* One design and one hover animation per theme button */
   .t-dark { background: #141c28; color: #f4f7fb; border-radius: 999px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
-  .t-dark .ico { background: #c6f432; color: #0e1620; border-radius: 50%; }
+  .t-dark .ico { background: #acacacff; color: #0e1620; border-radius: 50%; }
   .t-dark:hover .ico { animation: moonrock 0.8s ease-in-out; }
   @keyframes moonrock { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-20deg); } 70% { transform: rotate(14deg); } }
 
   .t-light { background: #f4f7fb; color: #0f1722; border-radius: 999px; box-shadow: 0 0 0 1px rgba(15, 23, 34, 0.25); }
-  .t-light .ico { background: #c6f432; color: #0e1620; border-radius: 50%; }
+  .t-light .ico { background: #acacacff; color: #0e1620; border-radius: 50%; }
   .t-light:hover .ico { animation: spin 1.2s linear; }
 
-  .t-cyberpunk { background: #1d0d11; color: #7fe3e8; font-family: 'Chakra Petch', system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 0 0 1px #d9645c; }
+  .t-cyberpunk { background: #0d0826; color: #f5f21b; font-family: 'Chakra Petch', system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-style: italic; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 0 0 1px #ff2bd6; }
   .t-cyberpunk:hover { animation: glitch 0.5s steps(2) infinite; }
-  .t-cyberpunk:hover .ico { color: #d9645c; }
+  .t-cyberpunk:hover .ico { color: #1de9ff; }
   @keyframes glitch { 0% { transform: translateX(0); } 25% { transform: translateX(-3px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-1px); } }
 
-  .t-auto { background: var(--dock); color: var(--ink); border-radius: var(--r-pill); box-shadow: 0 0 0 1px var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .t-auto small { font-weight: 500; font-size: 0.7rem; color: var(--soft); margin-left: 0.25rem; }
-  .t-auto .ico { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-round); }
+  .holiday {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: var(--tap);
+    padding: 0 0.5rem 0 0.9rem;
+    background: var(--dock);
+    color: var(--ink);
+    border-radius: var(--r-pill);
+    box-shadow: 0 0 0 1px var(--line);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(12px) scale(0.85);
+    pointer-events: none;
+    transition: opacity 0.22s, transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+    transition-delay: 0.22s;
+  }
+  .open .holiday { opacity: 1; transform: none; pointer-events: auto; }
+  .holiday button { position: relative; width: 3rem; height: 1.75rem; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--tint); box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; transition: background 0.25s; }
+  .holiday button[aria-checked='true'] { background: var(--accent); box-shadow: none; }
+  .holiday i { position: absolute; top: 0.25rem; left: 0.25rem; width: 1.25rem; height: 1.25rem; border-radius: var(--r-round); background: var(--ink); transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.25s; }
+  .holiday button[aria-checked='true'] i { transform: translateX(1.25rem); background: var(--accent-ink); }
 
   .t-pixel { background: #1a1033; color: #ffd93d; font-family: 'Press Start 2P', monospace; font-size: 0.55rem; border-radius: 0; box-shadow: 0 0 0 3px #fff8e7, 4px 4px 0 3px #000; }
   .t-pixel:hover { animation: hop 0.5s steps(2) infinite; }

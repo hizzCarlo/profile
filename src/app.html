@@ -16,18 +16,21 @@
       (function () {
         var ok = ['dark', 'light', 'cyberpunk', 'pixel', 'christmas', 'halloween'];
         var de = document.documentElement;
-        var saved, mode, colors;
-        try { saved = localStorage.getItem('theme'); mode = localStorage.getItem('themeMode'); colors = localStorage.getItem('colors'); } catch (e) {}
+        var saved, day, holidayOff, colors;
+        try { saved = localStorage.getItem('theme'); day = localStorage.getItem('themeDay'); holidayOff = localStorage.getItem('holidayAuto') === 'off'; colors = localStorage.getItem('colors'); } catch (e) {}
         if (saved === 'scifi') saved = 'cyberpunk';
-        if (!mode) mode = saved ? 'manual' : 'auto';
+        if (ok.indexOf(saved) < 0) saved = null;
         var now = new Date(), m = now.getMonth(), d = now.getDate(), season = null;
         if (m === 0 && d === 2) season = 'cyberpunk';
         else if (m === 0 && d === 23) season = 'pixel';
         else if (m === 11 && d >= 20 && d <= 30) season = 'christmas';
         else if ((m === 9 && d >= 28) || (m === 10 && d <= 5)) season = 'halloween';
-        var t = mode === 'manual' && ok.indexOf(saved) >= 0 ? saved : season || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var today = now.getFullYear() + '-' + (m + 1) + '-' + d;
+        var t;
+        if (!holidayOff && season && (!saved || day !== today)) t = season;
+        else if (saved) t = saved;
+        else t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         de.setAttribute('data-theme', t);
-        de.setAttribute('data-theme-mode', mode === 'manual' ? 'manual' : 'auto');
         try {
           var o = colors && JSON.parse(colors)[t];
           if (o) for (var k in o) de.style.setProperty(k, o[k]);

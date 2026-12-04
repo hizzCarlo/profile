@@ -24,9 +24,9 @@ async function circle(T, origin, swap) {
 
 async function scan(T, origin, swap) {
   const el = overlay(T.fxColor);
-  el.style.backgroundImage = 'repeating-linear-gradient(0deg, rgba(217,100,92,.16) 0 1px, transparent 1px 4px)';
+  el.style.backgroundImage = 'repeating-linear-gradient(0deg, rgba(255,43,214,.18) 0 1px, transparent 1px 4px)';
   const line = document.createElement('div');
-  Object.assign(line.style, { position: 'absolute', left: '0', right: '0', height: '3px', background: T.fxAccent || '#7fe3e8', boxShadow: `0 0 24px 6px ${T.fxAccent || '#7fe3e8'}` });
+  Object.assign(line.style, { position: 'absolute', left: '0', right: '0', height: '3px', background: T.fxAccent || '#f5f21b', boxShadow: `0 0 24px 6px ${T.fxAccent || '#f5f21b'}` });
   el.appendChild(line);
   line.animate([{ top: '0%' }, { top: '100%' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
   // glitchy jitter while the veil wipes down

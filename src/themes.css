@@ -8,14 +8,14 @@
 :root[data-theme='light'] {
   --bg: #b8c2cc;
   --screen: linear-gradient(172deg, #f6f9fd 0%, #dce6f4 18%, #eef3fa 46%, #d5dfee 100%);
-  --ink: #0f1722;
-  --soft: #374558;
-  --line: rgba(15, 23, 34, 0.24);
-  --accent: #c6f432;
-  --accent-ink: #0e1620;
-  --accent-text: #3a5800;
-  --accent-soft: rgba(110, 150, 0, 0.2);
-  --accent-glass: rgba(198, 244, 50, 0.96);
+  --ink: #5b8bc9;
+  --soft: #0f1722;
+  --line: rgba(91, 139, 201, 0.35);
+  --accent: #000000;
+  --accent-ink: #5b8bc9;
+  --accent-text: #5b8bc9;
+  --accent-soft: rgba(0, 0, 0, 0.14);
+  --accent-glass: rgba(0, 0, 0, 0.94);
   --glass: rgba(255, 255, 255, 0.6);
   --glass-solid: rgba(255, 255, 255, 0.94);
   --dock: rgba(255, 255, 255, 0.92);
@@ -25,27 +25,29 @@
   --side-ink: rgba(15, 23, 34, 0.78);
 }
 
-/* ---------- cyberpunk (HUD: dark maroon, cyan text, salmon frames) ---------- */
+/* ---------- cyberpunk (Edgerunners: indigo night, neon magenta and cyan, acid-yellow label) ---------- */
 :root[data-theme='cyberpunk'] {
-  --bg: #12080a;
+  --bg: #07040f;
   --screen:
-    radial-gradient(rgba(127, 227, 232, 0.07) 1px, transparent 1.5px) 0 0 / 22px 22px,
-    linear-gradient(172deg, #1d0d11 0%, #351720 18%, #230f14 46%, #120709 100%);
-  --ink: #aef3f0;
-  --soft: #eeb1aa;
-  --line: rgba(217, 100, 92, 0.6);
-  --accent: #7fe3e8;
-  --accent-ink: #0f1d20;
-  --accent-text: #7fe3e8;
-  --accent-soft: rgba(127, 227, 232, 0.18);
-  --accent-glass: rgba(127, 227, 232, 0.94);
-  --glass: rgba(30, 12, 16, 0.62);
-  --glass-solid: rgba(30, 12, 16, 0.94);
-  --dock: rgba(24, 10, 13, 0.94);
-  --ring: rgba(24, 10, 13, 0.5);
-  --tint: rgba(217, 100, 92, 0.14);
-  --bar: rgba(127, 227, 232, 0.5);
-  --side-ink: rgba(127, 227, 232, 0.9);
+    linear-gradient(90deg, transparent calc(100% - 1px), rgba(255, 255, 255, 0.055) 0) 0 0 / calc(100% / 7) 100%,
+    radial-gradient(circle at 12% 6%, rgba(255, 43, 214, 0.32), transparent 42%),
+    radial-gradient(circle at 92% 30%, rgba(29, 233, 255, 0.22), transparent 38%),
+    linear-gradient(172deg, #0d0826 0%, #2a0e52 18%, #120a2e 46%, #06030e 100%);
+  --ink: #eaf6ff;
+  --soft: #cdbdff;
+  --line: rgba(255, 43, 214, 0.6);
+  --accent: #f5f21b;
+  --accent-ink: #0d0826;
+  --accent-text: #1de9ff;
+  --accent-soft: rgba(245, 242, 27, 0.18);
+  --accent-glass: rgba(245, 242, 27, 0.94);
+  --glass: rgba(14, 7, 38, 0.64);
+  --glass-solid: rgba(14, 7, 38, 0.95);
+  --dock: rgba(12, 6, 32, 0.95);
+  --ring: rgba(12, 6, 32, 0.5);
+  --tint: rgba(255, 43, 214, 0.14);
+  --bar: rgba(29, 233, 255, 0.55);
+  --side-ink: rgba(29, 233, 255, 0.92);
   --display: 'Chakra Petch', system-ui, sans-serif;
   --text: 'Rajdhani', system-ui, sans-serif;
   --fs: 0.9;
@@ -55,14 +57,14 @@
   --r-pill: 0.3rem;
 }
 :root[data-theme='cyberpunk'] body { font-size: 1.1rem; font-weight: 500; }
-/* scanlines, and a hazard stripe down the right edge */
+/* scanlines, and a yellow-black hazard stripe down the right edge */
 :root[data-theme='cyberpunk'] .screen::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(217, 100, 92, 0.06) 0 1px, transparent 1px 4px);
+  background: repeating-linear-gradient(0deg, rgba(255, 43, 214, 0.06) 0 1px, transparent 1px 4px);
   animation: scan-drift 9s linear infinite;
 }
 @keyframes scan-drift { to { background-position: 0 48px; } }
@@ -72,12 +74,13 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 12px;
+  width: 10px;
   z-index: 3;
   pointer-events: none;
-  background: repeating-linear-gradient(135deg, rgba(217, 100, 92, 0.6) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(135deg, #f5f21b 0 6px, #0d0826 6px 12px);
+  opacity: 0.8;
 }
-/* panels: notched corners, a salmon frame, and cyan corner brackets */
+/* panels: notched corners, a magenta frame, cyan corner brackets */
 :root[data-theme='cyberpunk'] .glass {
   position: relative;
   clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
@@ -89,28 +92,32 @@
   inset: 8px;
   pointer-events: none;
   background:
-    linear-gradient(var(--accent), var(--accent)) 0 0 / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 14px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) 100% 0 / 14px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 14px no-repeat,
+    linear-gradient(var(--accent-text), var(--accent-text)) 0 0 / 14px 2px no-repeat,
+    linear-gradient(var(--accent-text), var(--accent-text)) 0 0 / 2px 14px no-repeat,
+    linear-gradient(var(--accent-text), var(--accent-text)) 100% 0 / 14px 2px no-repeat,
+    linear-gradient(var(--accent-text), var(--accent-text)) 100% 0 / 2px 14px no-repeat,
     linear-gradient(var(--accent), var(--accent)) 0 100% / 14px 2px no-repeat,
     linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 14px no-repeat,
     linear-gradient(var(--accent), var(--accent)) 100% 100% / 14px 2px no-repeat,
     linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 14px no-repeat;
 }
-:root[data-theme='cyberpunk'] h2 { text-transform: uppercase; letter-spacing: 0.1em; }
-/* a loading bar under each heading, like the SCANNING 64% strip in the reference */
+:root[data-theme='cyberpunk'] .block { padding-left: 1.25rem; padding-right: 1.25rem; }
+/* headings: slanted, with the magenta/cyan split of the show's title card, and animated neon squares under them */
+:root[data-theme='cyberpunk'] h2,
+:root[data-theme='cyberpunk'] .given,
+:root[data-theme='cyberpunk'] .p-name { font-style: italic; }
+:root[data-theme='cyberpunk'] h2 { text-transform: uppercase; letter-spacing: 0.1em; text-shadow: 2px 0 rgba(255, 43, 214, 0.75), -2px 0 rgba(29, 233, 255, 0.7); }
 :root[data-theme='cyberpunk'] h2::after {
   content: '';
   display: block;
   margin-top: 0.55rem;
   height: 6px;
-  width: min(70%, 14rem);
+  width: min(14rem, 100%);
   background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 9px);
-  animation: hud-load 3.4s steps(14) infinite;
+  animation: cyber-squares 1.2s linear infinite;
 }
-@keyframes hud-load { from { clip-path: inset(0 100% 0 0); } 70%, to { clip-path: inset(0 0 0 0); } }
-:root[data-theme='cyberpunk'] .family { -webkit-text-stroke-width: 1.3px; filter: drop-shadow(0 0 10px rgba(127, 227, 232, 0.4)); }
+@keyframes cyber-squares { to { background-position: 18px 0; } }
+:root[data-theme='cyberpunk'] .family { -webkit-text-stroke-width: 1.4px; filter: drop-shadow(3px 0 rgba(255, 43, 214, 0.8)) drop-shadow(-3px 0 rgba(29, 233, 255, 0.75)); }
 :root[data-theme='cyberpunk'] .p-kind,
 :root[data-theme='cyberpunk'] .eyebrow { letter-spacing: 0.18em; }
 :root[data-theme='cyberpunk'] .chips li { border-radius: 0.15rem; border-color: var(--line); }
@@ -267,3 +274,9 @@
   opacity: 0.55;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150' fill='none' stroke='%23d9cfe8' stroke-width='1.2'%3E%3Cpath d='M0 0 L150 0 M0 0 L135 55 M0 0 L105 105 M0 0 L55 135 M0 0 L0 150'/%3E%3Cpath d='M30 0 Q28 28 0 30 M60 0 Q56 56 0 60 M90 0 Q84 84 0 90 M120 0 Q112 112 0 120'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
+
+/* ---------- scroll fade-in flavours (hidden-state variables only; see .rv in app.css) ---------- */
+:root[data-theme='cyberpunk'] { --rv-t: translateX(-22px) skewX(-6deg); --rv-f: brightness(1.8) saturate(1.4); --rv-e: steps(6, end); }
+:root[data-theme='pixel'] { --rv-t: translateY(16px); --rv-e: steps(5, end); }
+:root[data-theme='christmas'] { --rv-t: translateY(-26px) scale(0.97); --rv-e: cubic-bezier(0.3, 1.5, 0.5, 1); }
+:root[data-theme='halloween'] { --rv-t: translateY(10px) scale(0.98); --rv-f: blur(7px); }

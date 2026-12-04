@@ -138,48 +138,79 @@ function network(THREE, { palette, spin }) {
   };
 }
 
-/* ------------------------------------------------------------------ cyberpunk: data core, warning sign, barcode, loader */
+/* ------------------------------------------------------------------ cyberpunk (Edgerunners): data core, neon skyline, warning sign, barcode, loader */
 function cyberpunk(THREE, { palette, spin }) {
   const hero = new THREE.Group();
   const free = new THREE.Group();
   const pickables = [];
   const R = rng(17);
-  const CY = new THREE.Color(palette.node);
-  const SA = new THREE.Color(palette.rider);
+  const CY = new THREE.Color(0x1de9ff); // cyan
+  const MA = new THREE.Color(palette.rider); // magenta
+  const YE = new THREE.Color(palette.node); // acid yellow (follows a custom accent)
   const line = (geo, color, o = 0.9) => new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity: o }));
 
-  // data core: a stack of hexagonal rings around a glowing cube
+  // data core: stacked hex rings in cyan and magenta around a glowing yellow cube
   const rings = [];
   [2.4, 2.0, 1.6, 1.2, 0.8].forEach((r, i) => {
     const g = new THREE.Group();
-    const l = line(new THREE.CylinderGeometry(r, r, 0.16, 6), i % 2 ? SA : CY);
+    const l = line(new THREE.CylinderGeometry(r, r, 0.16, 6), i % 2 ? MA : CY);
     g.add(l);
     g.position.y = (i - 2) * 0.62;
     hero.add(g);
-    rings.push({ g, l, dir: i % 2 ? -1 : 1, base: g.position.y });
+    rings.push({ g, l, dir: i % 2 ? -1 : 1, base: g.position.y, col: i % 2 ? MA : CY });
   });
   const core = new THREE.Group();
-  const cubeMat = new THREE.MeshBasicMaterial({ color: CY, transparent: true, opacity: 0.85 });
-  core.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), cubeMat));
-  core.add(line(new THREE.BoxGeometry(1.15, 1.15, 1.15), SA, 1));
+  core.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshBasicMaterial({ color: YE, transparent: true, opacity: 0.9 })));
+  core.add(line(new THREE.BoxGeometry(1.15, 1.15, 1.15), CY, 1));
   hero.add(core);
   let glitch = 0;
   pickables.push(pickable(THREE, core, 0.9, null, core, () => { glitch = 1; spin(2.2); }));
 
   // glass shell: scrubs from solid to see-through as you scroll
-  const shellWire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.9, 1), new THREE.MeshBasicMaterial({ color: SA, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
-  const shellFill = new THREE.Mesh(new THREE.SphereGeometry(2.9, 32, 20), new THREE.MeshBasicMaterial({ color: 0x4a1a22, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+  const shellWire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.9, 1), new THREE.MeshBasicMaterial({ color: MA, wireframe: true, transparent: true, opacity: 0.12, depthWrite: false }));
+  const shellFill = new THREE.Mesh(new THREE.SphereGeometry(2.9, 32, 20), new THREE.MeshBasicMaterial({ color: 0x3a1066, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
   hero.add(shellWire, shellFill);
+
+  // a night-city skyline far behind everything: dark towers with neon outlines and lit windows
+  const city = new THREE.Group();
+  free.add(city);
+  const R2 = rng(33);
+  const towerMat = new THREE.MeshBasicMaterial({ color: 0x0a0620 });
+  const winMat = [new THREE.MeshBasicMaterial({ color: CY }), new THREE.MeshBasicMaterial({ color: MA }), new THREE.MeshBasicMaterial({ color: YE })];
+  const winGeo = new THREE.PlaneGeometry(0.09, 0.14);
+  for (let i = 0; i < 26; i++) {
+    const w = 0.5 + R2() * 0.7;
+    const h = 2 + R2() * 5.5;
+    const geo = new THREE.BoxGeometry(w, h, 0.4);
+    const x = -12 + i * 0.95 + R2() * 0.3;
+    const z = -8 - (i % 3) * 1.2;
+    const body = new THREE.Mesh(geo, towerMat);
+    body.position.set(x, h / 2 - 5.6, z);
+    const edges = line(geo, i % 2 ? CY : MA, 0.55);
+    edges.position.copy(body.position);
+    city.add(body, edges);
+    for (let k = 0; k < Math.floor(h * 1.6); k++) {
+      if (R2() < 0.45) continue;
+      const wnd = new THREE.Mesh(winGeo, winMat[(i + k) % 3]);
+      wnd.position.set(x + (R2() - 0.5) * (w - 0.2), body.position.y - h / 2 + 0.3 + k * 0.5, z + 0.21);
+      city.add(wnd);
+    }
+  }
+  const signs = [0, 1, 2].map((i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.5), new THREE.MeshBasicMaterial({ color: [YE, CY, MA][i], transparent: true, opacity: 0.85 }));
+    m.position.set(-6 + i * 6, 1.2 + (i % 2) * 1.5, -7.6);
+    city.add(m);
+    return m;
+  });
 
   // warning triangle with an exclamation mark
   const warn = new THREE.Group();
   free.add(warn);
-  const triGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.06, 3);
-  const tri = line(triGeo, CY, 1);
+  const tri = line(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 3), YE, 1);
   tri.rotation.x = Math.PI / 2;
   tri.rotation.z = Math.PI;
   warn.add(tri);
-  const markMat = new THREE.MeshBasicMaterial({ color: CY });
+  const markMat = new THREE.MeshBasicMaterial({ color: YE });
   const bar = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.46, 0.04), markMat);
   bar.position.y = 0.08;
   const dot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.04), markMat);
@@ -207,9 +238,8 @@ function cyberpunk(THREE, { palette, spin }) {
   // loading bar that fills to 64%, then restarts
   const loader = new THREE.Group();
   free.add(loader);
-  loader.add(line(new THREE.BoxGeometry(2.4, 0.24, 0.05), SA, 1));
-  const fillMat = new THREE.MeshBasicMaterial({ color: CY });
-  const fill = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 0.04), fillMat);
+  loader.add(line(new THREE.BoxGeometry(2.4, 0.24, 0.05), MA, 1));
+  const fill = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: YE }));
   loader.add(fill);
 
   const spots = {
@@ -228,7 +258,7 @@ function cyberpunk(THREE, { palette, spin }) {
       rings.forEach((r, i) => {
         r.g.rotation.y += dt * 0.35 * r.dir * (1 + i * 0.15 + glitch * 8);
         r.g.position.y = r.base + (glitch > 0 ? (Math.random() - 0.5) * 0.35 * glitch : 0);
-        r.l.material.color.copy(glitch > 0.5 && Math.random() < 0.5 ? SA : i % 2 ? SA : CY);
+        r.l.material.color.copy(glitch > 0.5 && Math.random() < 0.5 ? YE : r.col);
       });
       core.rotation.x += dt * 0.7;
       core.rotation.y += dt * 0.9;
@@ -236,12 +266,16 @@ function cyberpunk(THREE, { palette, spin }) {
       shellFill.material.opacity = 0.24 * look.glass; // see-through scrub
       shellWire.material.opacity = 0.1 + 0.2 * (1 - look.glass);
 
+      city.scale.setScalar(wide ? 1 : 0.7);
+      city.position.y = wide ? 0 : -0.4;
+      signs.forEach((m, i) => { m.material.opacity = Math.sin(time * 3 + i * 2) > -0.4 ? 0.85 : 0.15; });
+
       const s = wide ? spots.wide : spots.narrow;
       warn.position.set(s.warn[0], s.warn[1] + Math.sin(time * 1.2) * 0.1, -1);
       warn.rotation.y = Math.sin(time * 0.7) * 0.4 + alert * 6;
       const blink = Math.floor(time * 2) % 2 === 0 || alert > 0;
-      markMat.color.copy(blink ? SA : CY);
-      tri.material.color.copy(blink ? SA : CY);
+      markMat.color.copy(blink ? MA : YE);
+      tri.material.color.copy(blink ? MA : YE);
       sc(pickables[1], (wide ? 1.2 : 0.9) * (1 + alert * 0.4));
 
       barcode.position.set(s.bar[0], s.bar[1], -1.5);

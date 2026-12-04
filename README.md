@@ -16,7 +16,7 @@ npm run build
 ## Themes, colours and music
 - Themes (dark, light, cyberpunk, pixel, christmas, halloween) are defined in `src/themes.css` (design tokens),
   `src/lib/themes.js` (3D look, transition, holiday dates) and `src/lib/models.js` (3D models).
-- Holiday auto-theme: cyberpunk on Jan 2, pixel on Jan 23, christmas on Dec 20 to 30, halloween on Oct 28 to Nov 5.
-  A visitor's manual choice always wins; the "Auto" button in the theme bar goes back to holidays and the device setting.
+- Holiday themes are a setting (on by default) in the theme bar: cyberpunk on Jan 2, pixel on Jan 23, christmas on Dec 20 to 30,
+  halloween on Oct 28 to Nov 5. A manual theme pick holds for the rest of that day.
 - Colour wheel (bottom-left) saves per-theme colour overrides in localStorage.
 - Music: put `christmas.mp3` / `halloween.mp3` in `static/audio/` (see the README there); otherwise a built-in tune plays.

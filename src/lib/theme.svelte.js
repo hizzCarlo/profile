@@ -1,48 +1,66 @@
-import { themeById, autoTheme } from './themes.js';
+import { themeById, seasonalTheme, systemTheme, THEME_IDS } from './themes.js';
 import { runFx } from './themeFx.js';
 import { applyCustomColors } from './customColors.svelte.js';
 
-export const themeState = $state({ id: 'dark', mode: 'auto', busy: false });
+export const themeState = $state({ id: 'dark', busy: false, holiday: true });
+
+const dayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+
+function prefs() {
+  let saved = null, day = null, holiday = true;
+  try {
+    saved = localStorage.getItem('theme');
+    day = localStorage.getItem('themeDay');
+    holiday = localStorage.getItem('holidayAuto') !== 'off';
+  } catch {}
+  if (saved === 'scifi') saved = 'cyberpunk';
+  return { saved: THEME_IDS.includes(saved) ? saved : null, day, holiday };
+}
 
 /** Reads the theme the inline script in app.html already applied. */
 export function syncTheme() {
-  const de = document.documentElement;
-  themeState.id = themeById(de.getAttribute('data-theme')).id;
-  themeState.mode = de.getAttribute('data-theme-mode') === 'manual' ? 'manual' : 'auto';
+  themeState.id = themeById(document.documentElement.getAttribute('data-theme')).id;
+  themeState.holiday = prefs().holiday;
   applyCustomColors(themeState.id);
 }
 
-function commit(id, mode) {
-  const de = document.documentElement;
-  de.setAttribute('data-theme', id);
-  de.setAttribute('data-theme-mode', mode);
+function commit(id, manual) {
+  document.documentElement.setAttribute('data-theme', id);
   themeState.id = id;
-  themeState.mode = mode;
-  try {
-    if (mode === 'manual') {
+  if (manual) {
+    try {
       localStorage.setItem('theme', id);
-      localStorage.setItem('themeMode', 'manual');
-    } else {
-      localStorage.removeItem('theme');
-      localStorage.setItem('themeMode', 'auto');
-    }
-  } catch {}
+      localStorage.setItem('themeDay', dayKey()); // a manual pick holds for the rest of today, even on a holiday
+    } catch {}
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', themeById(id).chrome);
   applyCustomColors(id);
 }
 
-/** mode 'manual' = the visitor picked it; 'auto' = holiday or device setting. */
-export async function changeTheme(id, origin, mode = 'manual') {
+/** manual = the visitor picked it (saved). Otherwise it was applied by the holiday setting (not saved). */
+export async function changeTheme(id, origin, manual = true) {
   if (themeState.busy) return;
-  if (id === themeState.id) return commit(id, mode);
+  if (id === themeState.id) return commit(id, manual);
   const T = themeById(id);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return commit(id, mode);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return commit(id, manual);
   themeState.busy = true;
-  await runFx(T, origin || { x: innerWidth - 40, y: innerHeight - 40 }, () => commit(id, mode));
+  await runFx(T, origin || { x: innerWidth - 40, y: innerHeight - 40 }, () => commit(id, manual));
   themeState.busy = false;
 }
 
-export function useAuto(origin) {
-  return changeTheme(autoTheme(), origin, 'auto');
+/** The holiday setting: on by default. On a holiday date it switches the theme automatically. */
+export async function setHolidayAuto(on, origin) {
+  themeState.holiday = on;
+  try {
+    localStorage.setItem('holidayAuto', on ? 'on' : 'off');
+    if (on) localStorage.removeItem('themeDay'); // turning it on hands today back to the holiday theme
+  } catch {}
+  const { saved } = prefs();
+  const season = seasonalTheme();
+  const target = on ? season || (saved ?? themeState.id) : saved ?? systemTheme();
+  if (target !== themeState.id) await changeTheme(target, origin, false);
 }

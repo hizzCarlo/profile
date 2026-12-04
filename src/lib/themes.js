@@ -5,23 +5,23 @@ export const THEMES = [
   {
     id: 'dark', label: 'Dark', fx: 'circle', chrome: '#1a2230', fxColor: '#1a2230',
     model: 'network', enter: 'smooth',
-    palette: { node: 0xc6f432, rider: 0x8c97a8, wire: 0x8fb0ff, glass: 0x6f8fd0 },
-    cloud: { mode: 'morph', colA: 0xcfe0f7, colB: 0xc6f432, blend: 'add', square: 0, size: 3.0 },
+    palette: { node: 0xf4ecf4, rider: 0x8c97a8, wire: 0x8fb0ff, glass: 0x6f8fd0 },
+    cloud: { mode: 'morph', colA: 0xcfe0f7, colB: 0xf4ecf4, blend: 'add', square: 0, size: 3.0 },
     light: { amb: [0xffffff, 0.7], key: [0xffffff, 0.9] }
   },
   {
     id: 'light', label: 'Light', fx: 'circle', chrome: '#e6edf7', fxColor: '#eef3fa',
     model: 'network', enter: 'smooth',
-    palette: { node: 0x4f7a00, rider: 0x6b7686, wire: 0x3a5a9e, glass: 0x7f9fd6 },
-    cloud: { mode: 'morph', colA: 0x2c3e5c, colB: 0x4f7a00, blend: 'normal', square: 0, size: 3.2 },
+    palette: { node: 0x5b8bc9, rider: 0x6b7686, wire: 0x3a5a9e, glass: 0x7f9fd6 },
+    cloud: { mode: 'morph', colA: 0x2c3e5c, colB: 0x5b8bc9, blend: 'normal', square: 0, size: 3.2 },
     light: { amb: [0xffffff, 0.9], key: [0xffffff, 0.7] }
   },
   {
-    id: 'cyberpunk', label: 'Cyberpunk', fx: 'scan', chrome: '#1d0d11', fxColor: '#1d0d11', fxAccent: '#7fe3e8',
+    id: 'cyberpunk', label: 'Cyberpunk', fx: 'scan', chrome: '#0d0826', fxColor: '#0d0826', fxAccent: '#f5f21b',
     model: 'cyberpunk', enter: 'glitch',
-    palette: { node: 0x7fe3e8, rider: 0xd9645c },
-    cloud: { mode: 'morph', colA: 0x8ff0f0, colB: 0xd9645c, blend: 'add', square: 0, size: 3.0 },
-    light: { amb: [0xff9a90, 0.55], key: [0x9ff4f0, 0.9] }
+    palette: { node: 0xf5f21b, rider: 0xff2bd6 },
+    cloud: { mode: 'morph', colA: 0x1de9ff, colB: 0xff2bd6, blend: 'add', square: 0, size: 3.0 },
+    light: { amb: [0xb06bff, 0.6], key: [0x1de9ff, 0.9] }
   },
   {
     id: 'pixel', label: 'Pixel', fx: 'pixel', chrome: '#1a1033', fxColor: '#2d1b5c',
@@ -61,8 +61,8 @@ export function seasonalTheme(d = new Date()) {
   return null;
 }
 
-/** What "Auto" resolves to right now: the holiday theme if it is a holiday, else the device's light or dark setting. */
-export function autoTheme() {
+/** The theme that matches the device's light or dark setting. */
+export function systemTheme() {
   const light = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches;
-  return seasonalTheme() || (light ? 'light' : 'dark');
+  return light ? 'light' : 'dark';
 }

@@ -190,29 +190,30 @@
 </div>
 
 <style>
-  /* The studio uses fixed colours on purpose, so a bad colour choice can never make it unreadable. */
+  /* The studio takes its look from the theme's own default colours (--st-*), not from the visitor's custom colours, so a bad colour choice can never make it unreadable. */
   .studio { position: fixed; z-index: 30; left: 0.75rem; bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   .fab {
     width: 3rem; height: 3rem; display: grid; place-items: center; padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%;
-    background: #12171f; color: #f1f5fa; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--st-line); border-radius: var(--r-round);
+    background: var(--st-bg); color: var(--st-ink); cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   }
   .panel {
     position: absolute; left: 0; bottom: 3.6rem;
     width: min(21rem, calc(100vw - 1.5rem)); max-height: min(72vh, 36rem); overflow: auto;
-    padding: 1rem; background: #12171f; color: #f1f5fa; border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 1rem; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); font: 0.9rem/1.4 system-ui, sans-serif;
+    padding: 1rem; overflow-x: hidden; overscroll-behavior: contain; background: var(--st-bg); color: var(--st-ink); border: 1px solid var(--st-line);
+    border-radius: var(--st-r); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); font: 0.9rem/1.4 var(--text);
   }
+  .panel :global(*) { min-width: 0; }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
-  h2 { margin: 0; font: 700 1rem system-ui, sans-serif; }
-  .panel h2 { text-transform: none !important; letter-spacing: 0 !important; animation: none !important; font-family: system-ui, sans-serif !important; font-size: 1rem !important; }
+  h2 { margin: 0; font: 700 1rem var(--display); }
+  .panel h2 { text-transform: none !important; letter-spacing: 0 !important; animation: none !important; font-family: var(--display) !important; font-size: 1rem !important; }
   .panel h2::after { display: none !important; }
-  h2 small { font-weight: 500; color: #b7c2d3; margin-left: 0.3rem; }
-  .x { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: #243040; color: #f1f5fa; font-size: 1.3rem; cursor: pointer; }
-  .targets { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.9rem; }
-  .chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.2rem; padding: 0 0.7rem 0 0.45rem; border: 1px solid #3a4658; border-radius: 999px; background: transparent; color: #f1f5fa; font: inherit; font-size: 0.82rem; cursor: pointer; }
+  h2 small { font-weight: 500; color: var(--st-soft); margin-left: 0.3rem; }
+  .x { width: 2.2rem; height: 2.2rem; border: 0; border-radius: var(--r-round); background: var(--st-btn); color: var(--st-ink); font-size: 1.3rem; cursor: pointer; }
+  .targets { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.9rem; min-width: 0; }
+  .chip { max-width: 100%; font-family: var(--text); display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.2rem; padding: 0 0.7rem 0 0.45rem; border: 1px solid var(--st-line); border-radius: 999px; background: transparent; color: var(--st-ink); font: inherit; font-size: 0.82rem; cursor: pointer; }
   .chip i { width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); }
-  .chip[aria-checked='true'] { background: #f1f5fa; color: #12171f; border-color: #f1f5fa; }
+  .chip[aria-checked='true'] { background: var(--st-accent); color: var(--st-accent-ink); border-color: var(--st-accent); }
 
   .wheel {
     position: relative; width: 11.5rem; aspect-ratio: 1; margin: 0 auto 0.9rem; border-radius: 50%; touch-action: none; cursor: crosshair;
@@ -222,22 +223,40 @@
   .wheel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .dot { position: absolute; z-index: 1; width: 1.3rem; height: 1.3rem; margin: -0.65rem 0 0 -0.65rem; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #000, 0 2px 6px rgba(0, 0, 0, 0.5); pointer-events: none; }
 
-  .row { display: grid; grid-template-columns: 5.2rem 1fr auto; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
-  input[type='range'] { width: 100%; height: 1.4rem; -webkit-appearance: none; appearance: none; background: transparent; }
+  .row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; min-width: 0; }
+  input[type='range'] { width: 100%; min-width: 0; margin: 0; height: 1.4rem; -webkit-appearance: none; appearance: none; background: transparent; }
   input[type='range']::-webkit-slider-runnable-track { height: 0.9rem; border-radius: 999px; background: var(--track), repeating-conic-gradient(#666 0 25%, #999 0 50%) 0 0 / 10px 10px; }
   input[type='range']::-moz-range-track { height: 0.9rem; border-radius: 999px; background: var(--track), repeating-conic-gradient(#666 0 25%, #999 0 50%) 0 0 / 10px 10px; }
   input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 1.4rem; height: 1.4rem; margin-top: -0.25rem; border-radius: 50%; background: #fff; border: 2px solid #000; }
   input[type='range']::-moz-range-thumb { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; border: 2px solid #000; }
-  .hexrow { grid-template-columns: 5.2rem 1fr 2.2rem; }
-  .hex { min-height: 2.4rem; padding: 0 0.6rem; border: 1px solid #3a4658; border-radius: 0.5rem; background: #0a0e14; color: #f1f5fa; font: 0.95rem ui-monospace, monospace; }
+  .hexrow { grid-template-columns: 4.6rem minmax(0, 1fr) 2.2rem; }
+  .hex { min-width: 0; width: 100%; min-height: 2.4rem; padding: 0 0.6rem; border: 1px solid var(--st-line); border-radius: var(--st-r-sm); background: var(--st-field); color: var(--st-ink); font: 0.95rem ui-monospace, monospace; }
   .prev { width: 2.2rem; height: 2.2rem; border-radius: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.5); }
 
-  .ratio { margin: 0.5rem 0; color: #cdd7e5; }
-  .ratio.bad { color: #ffb4a8; }
+  .ratio { margin: 0.5rem 0; color: var(--st-soft); }
+  .ratio.bad { color: var(--st-bad); }
   .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .actions button { min-height: 2.4rem; padding: 0 0.8rem; border: 1px solid #3a4658; border-radius: 0.5rem; background: #1b2431; color: #f1f5fa; font: inherit; cursor: pointer; }
+  .actions button { flex: 1 1 8rem; }
+  .actions button { min-height: 2.4rem; padding: 0 0.8rem; border: 1px solid var(--st-line); border-radius: var(--st-r-sm); font-family: var(--text); background: var(--st-btn); color: var(--st-ink); font: inherit; cursor: pointer; }
   .actions button:disabled { opacity: 0.5; cursor: default; }
-  .hint { margin: 0.6rem 0 0; color: #9eabbf; font-size: 0.8rem; }
+  .hint { margin: 0.6rem 0 0; color: var(--st-soft); font-size: 0.8rem; }
 
   @media (min-width: 48rem) { .studio { left: 1.25rem; bottom: 1.25rem; } }
+
+  :global(:root) { --st-bg: #12171f; --st-ink: #f1f5fa; --st-soft: #b3bfd0; --st-line: #3a4658; --st-field: #0a0e14; --st-btn: #1b2431; --st-accent: #acacacff; --st-accent-ink: #0e1620; --st-bad: #ffb4a8; --st-r: 1rem; --st-r-sm: 0.5rem; }
+  :global(:root[data-theme='light']) { --st-bg: #f4f7fb; --st-ink: #0f1722; --st-soft: #3d4b5e; --st-line: #aab8cb; --st-field: #ffffff; --st-btn: #e1e9f4; --st-accent: #acacacff; --st-accent-ink: #0e1620; --st-bad: #a8201a; }
+  :global(:root[data-theme='cyberpunk']) { --st-bg: #0d0826; --st-ink: #eaf6ff; --st-soft: #cdbdff; --st-line: rgba(255, 43, 214, 0.7); --st-field: #06030e; --st-btn: #1c1040; --st-accent: #f5f21b; --st-accent-ink: #0d0826; --st-r: 0.35rem; --st-r-sm: 0.15rem; }
+  :global(:root[data-theme='pixel']) { --st-bg: #1a1033; --st-ink: #fff8e7; --st-soft: #e4dbff; --st-line: #fff8e7; --st-field: #0c071e; --st-btn: #2d1b5c; --st-accent: #ffd93d; --st-accent-ink: #1a1033; --st-r: 0; --st-r-sm: 0; }
+  :global(:root[data-theme='christmas']) { --st-bg: #0c2d1f; --st-ink: #fffaf0; --st-soft: #e6f2e4; --st-line: rgba(255, 250, 240, 0.5); --st-field: #071a12; --st-btn: #14502f; --st-accent: #ffd166; --st-accent-ink: #2a1200; --st-r: 1.5rem; --st-r-sm: 0.8rem; }
+  :global(:root[data-theme='halloween']) { --st-bg: #140a22; --st-ink: #fff3e6; --st-soft: #e6d8f4; --st-line: rgba(255, 122, 0, 0.65); --st-field: #0a0412; --st-btn: #2a1245; --st-accent: #ff7a00; --st-accent-ink: #140a1f; --st-r: 1rem; --st-r-sm: 0.5rem; }
+
+  /* each theme dresses the panel in its own way */
+  :global(:root[data-theme='cyberpunk']) .panel { clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); box-shadow: inset 0 0 0 1px var(--st-line); }
+  :global(:root[data-theme='cyberpunk']) .panel h2 { text-transform: uppercase; letter-spacing: 0.1em !important; font-style: italic; }
+  :global(:root[data-theme='pixel']) .panel { border: 3px solid var(--st-ink); box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6); }
+  :global(:root[data-theme='pixel']) .chip, :global(:root[data-theme='pixel']) .actions button, :global(:root[data-theme='pixel']) .hex { border-width: 2px; }
+  :global(:root[data-theme='pixel']) .panel * { font-size-adjust: none; }
+  :global(:root[data-theme='christmas']) .panel { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 0 3px #b3162a; border-color: #fff; }
+  :global(:root[data-theme='halloween']) .panel { box-shadow: 0 0 34px rgba(255, 122, 0, 0.25), 0 12px 40px rgba(0, 0, 0, 0.5); }
+  :global(:root[data-theme='halloween']) .panel h2 { letter-spacing: 0.04em !important; }
 </style>

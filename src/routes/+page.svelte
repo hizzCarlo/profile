@@ -1,6 +1,8 @@
 <script>
   import { profile as p } from '$lib/profile.js';
   import Chart from '$lib/Chart.svelte';
+  import { reveal } from '$lib/reveal.js';
+  import { openWorld } from '$lib/world.svelte.js';
 
   const thesis = p.projects[0];
   const FIRST = 8;
@@ -30,7 +32,13 @@
     </div>
 
     <p class="pitch">{p.pitch}</p>
+    <div class="extras">
     <p class="hint">Try the background: move your cursor or tap a glowing node.</p>
+    <button type="button" class="enter3d" onclick={openWorld}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" /></svg>
+      Walk around my 3D room
+    </button>
+    </div>
 
     <a class="thesis" href="/projects/{thesis.slug}">
       <Chart compact />
@@ -43,10 +51,10 @@
   </header>
 
   <section id="projects" class="block glass" data-scene>
-    <h2>Projects</h2>
+    <h2 use:reveal>Projects</h2>
     <ul class="projects">
       {#each p.projects as pr, i}
-        <li hidden={!showAll && i >= FIRST}>
+        <li hidden={!showAll && i >= FIRST} use:reveal={{ delay: (i % 6) * 70 }}>
           <a href="/projects/{pr.slug}">
             <span class="p-main">
               <span class="p-kind">{pr.kind}</span>
@@ -62,17 +70,17 @@
       {/each}
     </ul>
     {#if p.projects.length > FIRST}
-      <button class="more" type="button" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>
+      <button class="more" use:reveal type="button" aria-expanded={showAll} onclick={() => (showAll = !showAll)}>
         {showAll ? 'Show fewer projects' : `Show all ${p.projects.length} projects`}
       </button>
     {/if}
   </section>
 
   <section id="skills" class="block glass" data-scene>
-    <h2>Skills</h2>
+    <h2 use:reveal>Skills</h2>
     <div class="skills">
-      {#each p.skills as [group, items]}
-        <div>
+      {#each p.skills as [group, items], gi}
+        <div use:reveal={{ delay: (gi % 4) * 80 }}>
           <h3>{group}</h3>
           <ul class="chips">
             {#each items.split(', ') as item}<li>{item}</li>{/each}
@@ -83,10 +91,10 @@
   </section>
 
   <section id="education" class="block glass" data-scene>
-    <h2>Education</h2>
+    <h2 use:reveal>Education</h2>
     <ol class="timeline">
-      {#each p.education as e}
-        <li>
+      {#each p.education as e, ei}
+        <li use:reveal={{ delay: ei * 100 }}>
           <p class="years">{e.years}</p>
           <p class="school">{e.school}</p>
           <p class="detail">{e.detail}</p>
@@ -96,10 +104,10 @@
   </section>
 
   <section id="training" class="block glass" data-scene>
-    <h2>Training</h2>
+    <h2 use:reveal>Training</h2>
     <ul class="training">
-      {#each p.training as t}
-        <li>
+      {#each p.training as t, ti}
+        <li use:reveal={{ delay: (ti % 4) * 70 }}>
           <p class="t-title">{t.title}</p>
           <p class="t-by">{t.by}</p>
           <p class="t-when">{t.when}</p>
@@ -109,12 +117,14 @@
   </section>
 
   <section id="contact" class="contact" data-scene>
-    <h2>Let's talk</h2>
-    <a class="mail" href="mailto:{p.email}">{p.email}</a>
-    <p>{p.location}</p>
-    <p class="avail">{p.availability} I speak {p.languages}.</p>
+    <h2 use:reveal>Let's talk</h2>
+    <a class="mail" use:reveal href="mailto:{p.email}">{p.email}</a>
+    <p use:reveal={{ delay: 80 }}>{p.location}</p>
+    <p class="avail" use:reveal={{ delay: 140 }}>{p.availability} I speak {p.languages}.</p>
     <p><a class="gh" href={p.github} rel="noopener">GitHub: hizzCarlo</a></p>
   </section>
+
+  <p class="credit">Pixel theme music: “Underclocked” by Eric Skiff, licensed under CC BY 4.0.</p>
 </main>
 
 <style>
@@ -169,6 +179,23 @@
   .cta span { max-width: 4rem; }
 
   .pitch { margin-top: 2.5rem; max-width: 34ch; font-size: 1.1rem; line-height: 1.55; }
+  .enter3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    min-height: var(--tap);
+    padding: 0 1.15rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--r-pill);
+    background: var(--tint);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, transform 0.2s;
+  }
+  .enter3d:hover { background: var(--accent); color: var(--accent-ink); transform: translateY(-2px); }
   .hint { margin-top: 0.9rem; max-width: 34ch; font-size: 0.85rem; color: var(--soft); }
 
   .thesis {
@@ -283,6 +310,7 @@
     padding: 0.4rem 0;
   }
   .contact a:focus-visible { outline-color: var(--accent-ink); }
+  .credit { margin: 0; padding: 1rem 1.25rem 5.5rem; font-size: 0.8rem; color: var(--soft); text-align: center; }
   .avail { max-width: 44ch; margin-bottom: 0.5rem; }
   .gh { font-weight: 700; display: inline-block; padding: 0.4rem 0; }
 
@@ -304,7 +332,7 @@
     .hero {
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      grid-template-areas: 'eyebrow figure' 'name figure' 'pitch figure' 'thesis thesis';
+      grid-template-areas: 'eyebrow figure' 'name figure' 'pitch figure' 'extra figure' 'thesis thesis';
       column-gap: 3rem;
       padding: 8rem 3.5rem 3.5rem;
       min-height: 40rem;
@@ -314,6 +342,7 @@
     .family { font-size: calc(clamp(5rem, 9.6vw, 9.5rem) * var(--fs-hero)); }
     .given { font-size: calc(2.25rem * var(--fs)); }
     .pitch { grid-area: pitch; font-size: 1.25rem; margin-top: 2rem; }
+    .extras { grid-area: extra; }
     .figure { grid-area: figure; width: min(20rem, 100%); margin: 0 auto; align-self: center; }
     .thesis { grid-area: thesis; width: min(26rem, 100%); margin: 3rem 0 0 auto; }
     .thesis :global(.chart) { width: 6.5rem; }

@@ -4,7 +4,7 @@
 
 export const musicState = $state({ available: false, playing: false, muted: false, waiting: false });
 
-const TRACKS = { christmas: '/audio/christmas.mp3', halloween: '/audio/halloween.mp3' };
+const TRACKS = { christmas: '/audio/christmas.mp3', halloween: '/audio/halloween.mp3', pixel: '/audio/pixel.mp3', cyberpunk: '/audio/cyberpunk.mp3' };
 const VOLUME = 0.3;
 let gesture = false;
 let themeId = null;
@@ -69,7 +69,7 @@ async function start() {
     const type = head.headers.get('content-type') || '';
     if (head.ok && /audio|ogg|mpeg|octet/.test(type)) handle = await playFile(TRACKS[id]);
   } catch {}
-  if (!handle) handle = await playSynth(id);
+  if (!handle && (id === 'christmas' || id === 'halloween')) handle = await playSynth(id); // pixel and cyberpunk play only their own file
   if (my !== token || !handle) {
     handle?.stop();
     return;

@@ -14,6 +14,7 @@
   import { themeById } from '$lib/themes.js';
   import { themeState } from '$lib/theme.svelte.js';
   import { customState, getMeta } from '$lib/customColors.svelte.js';
+  import { worldState } from '$lib/world.svelte.js';
   import { createModels } from '$lib/models.js';
 
   let canvas = $state();
@@ -311,6 +312,9 @@
 
       /* ---------- navigation transition ---------- */
       let recolorTimer = 0;
+      let boost = null; // back-to-top surge: { t }
+      const onBoost = () => { if (!reduce) boost = { t: 0 }; };
+      window.addEventListener('scene-boost', onBoost);
       let warp = null; // { t, swapped, to }
       function applyPath(p) {
         path = p;
@@ -345,6 +349,7 @@
       function frame() {
         raf = requestAnimationFrame(frame);
         const dt = Math.min(0.05, clock.getDelta());
+        if (worldState.open && worldState.revealed) return; // the 3D room has the screen
         if (!reduce) time += dt;
 
         let warpV = 0;
@@ -356,6 +361,12 @@
           }
           warpV = Math.pow(Math.sin(Math.PI * clamp(warp.t)), 1.5);
           if (warp.t >= 1) warp = null;
+        }
+
+        if (boost) {
+          boost.t += dt / 0.9;
+          warpV = Math.max(warpV, Math.pow(Math.sin(Math.PI * clamp(boost.t)), 1.5) * 0.5);
+          if (boost.t >= 1) boost = null;
         }
 
         sCur += (sTarget - sCur) * (1 - Math.exp(-dt * 5));
@@ -460,6 +471,7 @@
       stop = () => {
         cancelAnimationFrame(raf);
         clearTimeout(recolorTimer);
+        window.removeEventListener('scene-boost', onBoost);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerdown', onDown);
         window.removeEventListener('pointerup', onUp);
